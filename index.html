@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stack Roast 🔥 — Get Your Tech Stack Brutally Roasted</title>
+  <meta name="description" content="Paste your tech stack. Get roasted by AI. Share the carnage." />
+  <meta property="og:title" content="Stack Roast 🔥 — My Stack Got Destroyed" />
+  <meta property="og:description" content="I just got my tech stack roasted. Think yours can survive?" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@400;600;700;900&display=swap');
+    body { font-family: 'Inter', sans-serif; background: #0a0a0a; color: #e5e5e5; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .fire-gradient { background: linear-gradient(135deg, #f97316, #ef4444, #dc2626); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .card-glow { box-shadow: 0 0 40px rgba(239, 68, 68, 0.15); }
+    .tag { transition: all 0.2s; cursor: pointer; }
+    .tag:hover { transform: scale(1.05); }
+    .tag.selected { background: #ef4444 !important; color: white !important; border-color: #ef4444 !important; }
+    .roast-card { animation: slideUp 0.5s ease-out; }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes flame { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.1); } }
+    .flame-icon { animation: flame 0.5s ease-in-out infinite; display: inline-block; }
+    .severity-bar { height: 8px; border-radius: 4px; background: #1a1a1a; overflow: hidden; }
+    .severity-fill { height: 100%; border-radius: 4px; transition: width 1s ease-out; }
+    .share-btn { transition: all 0.15s; }
+    .share-btn:hover { transform: translateY(-2px); }
+    #confetti-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 100; }
+    .typing-dot { animation: blink 1.4s infinite both; }
+    .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes blink { 0%, 80%, 100% { opacity: 0; } 40% { opacity: 1; } }
+  </style>
+</head>
+<body class="min-h-screen">
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Header -->
+  <header class="text-center pt-12 pb-6 px-4">
+    <h1 class="text-5xl md:text-7xl font-black mb-3">
+      <span class="fire-gradient">Stack Roast</span> <span class="flame-icon">🔥</span>
+    </h1>
+    <p class="text-gray-400 text-lg md:text-xl max-w-xl mx-auto">
+      Select your tech stack. Get <span class="text-red-400 font-bold">brutally</span> roasted. Share the carnage.
+    </p>
+  </header>
+
+  <!-- Main App -->
+  <main class="max-w-3xl mx-auto px-4 pb-20">
+
+    <!-- Stack Selector -->
+    <section id="selector" class="mb-8">
+      <div class="bg-neutral-900 rounded-2xl p-6 card-glow border border-neutral-800">
+        <h2 class="text-lg font-bold mb-4 text-gray-300">Pick your stack <span class="text-gray-500 text-sm font-normal">(3-12 technologies)</span></h2>
+
+        <!-- Categories -->
+        <div id="categories" class="space-y-4"></div>
+
+        <!-- Custom input -->
+        <div class="mt-4 flex gap-2">
+          <input id="custom-tech" type="text" placeholder="Add custom tech..." class="flex-1 bg-neutral-800 border border-neutral-700 rounded-lg px-4 py-2 text-sm focus:outline-none focus:border-red-500" />
+          <button onclick="addCustom()" class="bg-neutral-800 hover:bg-neutral-700 border border-neutral-700 rounded-lg px-4 py-2 text-sm font-medium">+ Add</button>
+        </div>
+
+        <!-- Selected summary -->
+        <div class="mt-4 flex items-center justify-between">
+          <p class="text-sm text-gray-500">Selected: <span id="count" class="text-red-400 font-bold">0</span>/12</p>
+          <button id="roast-btn" onclick="roastMe()" disabled class="bg-red-600 hover:bg-red-700 disabled:bg-neutral-700 disabled:text-gray-500 disabled:cursor-not-allowed text-white font-bold py-3 px-8 rounded-xl text-lg transition-all">
+            🔥 Roast My Stack
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Loading -->
+    <section id="loading" class="hidden mb-8">
+      <div class="bg-neutral-900 rounded-2xl p-8 border border-neutral-800 text-center">
+        <div class="text-4xl mb-4 flame-icon">🔥</div>
+        <p class="text-xl font-bold mb-2">Firing up the roast chamber...</p>
+        <p class="text-gray-400 text-sm">Analyzing your questionable life choices</p>
+        <div class="flex justify-center gap-1 mt-4">
+          <div class="w-2 h-2 bg-red-500 rounded-full typing-dot"></div>
+          <div class="w-2 h-2 bg-orange-500 rounded-full typing-dot"></div>
+          <div class="w-2 h-2 bg-yellow-500 rounded-full typing-dot"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Results -->
+    <section id="results" class="hidden space-y-4">
+      <!-- Severity Score -->
+      <div id="severity-card" class="bg-neutral-900 rounded-2xl p-6 border border-neutral-800 roast-card">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-bold text-gray-300">Roast Severity</h3>
+          <span id="severity-label" class="text-2xl font-black fire-gradient">0/10</span>
+        </div>
+        <div class="severity-bar">
+          <div id="severity-fill" class="severity-fill bg-gradient-to-r from-yellow-500 via-orange-500 to-red-600" style="width: 0%"></div>
+        </div>
+        <p id="severity-verdict" class="text-sm text-gray-500 mt-2"></p>
+      </div>
+
+      <!-- Roast Cards -->
+      <div id="roast-cards"></div>
+
+      <!-- Overall Verdict -->
+      <div id="verdict-card" class="bg-neutral-900 rounded-2xl p-6 border border-red-900/50 roast-card hidden">
+        <h3 class="font-bold text-red-400 mb-2">💀 The Verdict</h3>
+        <p id="verdict-text" class="text-gray-300 leading-relaxed"></p>
+      </div>
+
+      <!-- Share -->
+      <div class="bg-neutral-900 rounded-2xl p-6 border border-neutral-800 roast-card text-center">
+        <h3 class="font-bold mb-4 text-gray-300">Share Your Shame</h3>
+        <div class="flex flex-wrap gap-3 justify-center">
+          <button onclick="shareTwitter()" class="share-btn bg-black border border-neutral-700 hover:border-blue-500 text-white font-medium py-2 px-5 rounded-xl text-sm">𝕏 Post</button>
+          <button onclick="copyRoast()" class="share-btn bg-black border border-neutral-700 hover:border-green-500 text-white font-medium py-2 px-5 rounded-xl text-sm">📋 Copy</button>
+          <button onclick="shareLinkedIn()" class="share-btn bg-black border border-neutral-700 hover:border-blue-400 text-white font-medium py-2 px-5 rounded-xl text-sm">LinkedIn</button>
+          <button onclick="resetAll()" class="share-btn bg-neutral-800 border border-neutral-700 hover:border-red-500 text-gray-400 font-medium py-2 px-5 rounded-xl text-sm">🔄 Roast Again</button>
+        </div>
+        <p id="copy-confirm" class="text-green-400 text-sm mt-2 hidden">Copied to clipboard!</p>
+      </div>
+
+      <!-- Leaderboard teaser -->
+      <div class="text-center py-6">
+        <p class="text-gray-600 text-sm">🏆 Leaderboard coming soon — compete for the worst stack</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="text-center py-8 text-gray-600 text-sm border-t border-neutral-900">
+    <p>Stack Roast — Built for laughs, not production decisions.</p>
+    <p class="mt-1">No stacks were actually harmed. Except yours.</p>
+  </footer>
+
+<script>
+// ===== TECH DATABASE =====
+const TECHS = {
+  "Frontend": ["React", "Vue", "Angular", "Svelte", "Next.js", "Nuxt", "Remix", "Astro", "HTMX", "jQuery", "Solid", "Qwik", "Ember", "Alpine.js"],
+  "Backend": ["Node.js", "Python", "Go", "Rust", "Java", "C#", "PHP", "Ruby", "Elixir", "Kotlin", "Scala", "Deno", "Bun"],
+  "Database": ["PostgreSQL", "MySQL", "MongoDB", "Redis", "SQLite", "DynamoDB", "Cassandra", "CockroachDB", "Supabase", "PlanetScale", "Firebase", "FaunaDB", "Neo4j"],
+  "Cloud & Infra": ["AWS", "GCP", "Azure", "Vercel", "Netlify", "Cloudflare", "Railway", "Fly.io", "DigitalOcean", "Heroku", "Render", "Docker", "Kubernetes"],
+  "CSS & UI": ["Tailwind", "Bootstrap", "Material UI", "Chakra", "Styled Components", "CSS Modules", "Sass", "shadcn/ui", "Ant Design", "Bulma"],
+  "Mobile": ["React Native", "Flutter", "Swift", "Kotlin Mobile", "Ionic", "Capacitor", "Expo", "Xamarin"],
+  "AI & Data": ["OpenAI API", "LangChain", "Hugging Face", "TensorFlow", "PyTorch", "Pinecone", "Weaviate", "Ollama"],
+  "Other": ["GraphQL", "REST", "gRPC", "Prisma", "Drizzle", "TypeORM", "Stripe", "Auth0", "Clerk", "WordPress", "Shopify", "Webflow"]
+};
+
+// ===== ROAST ENGINE =====
+const ROASTS = {
+  // Frontend
+  "React": [
+    "React — because why have one way to do state management when you can debate 47 options every sprint?",
+    "Your React app has more hooks than a tackle box and half the reliability.",
+    "You chose React because 'everyone uses it.' Congrats on being a lemming with a MacBook."
+  ],
+  "Vue": [
+    "Vue — for developers who wanted React's complexity but with less job security.",
+    "Vue: the framework you pick to feel special, then end up writing React patterns anyway.",
+    "Ah, Vue. The 'I'm not like other frameworks' framework."
+  ],
+  "Angular": [
+    "Angular — enterprise developers cosplaying as frontend engineers since 2016.",
+    "Your Angular app loads so slowly that your users have time to learn React while waiting.",
+    "TypeScript decorators everywhere. Your code looks like a Christmas tree for masochists."
+  ],
+  "Svelte": [
+    "Svelte — 'it compiles away!' Just like your user base.",
+    "You picked Svelte because you read a blog post. Your next hire will rewrite it in React.",
+    "Svelte is amazing until you need a library and find 3 results on npm, two of which are abandoned."
+  ],
+  "Next.js": [
+    "Next.js — where 'simple React framework' means a 47-page deployment guide and vendor lock-in to Vercel.",
+    "Your Next.js app server-renders a loading spinner. Think about that.",
+    "App Router or Pages Router? Both! Welcome to maintaining two mental models forever."
+  ],
+  "HTMX": [
+    "HTMX — for developers who peaked when PHP was cool and want to feel that high again.",
+    "You chose HTMX to be contrarian. Your LinkedIn post about it got more engagement than your app ever will.",
+    "HTMX: turning your backend into a puppet show since 2020."
+  ],
+  "jQuery": [
+    "jQuery in 2026. That's not a tech choice, that's a cry for help.",
+    "$(document).ready(function() { /* your career */ }).fadeOut(3000);",
+    "jQuery: the cockroach of JavaScript. Somehow still alive, universally disliked, impossible to fully remove."
+  ],
+  "Astro": [
+    "Astro — ship zero JS! Also zero users, zero revenue, zero reason to exist for your CRUD app.",
+    "You chose Astro because you care about performance. Your content site gets 12 visits a month. From you.",
+    "Astro islands architecture: because your code should be as fragmented as your product strategy."
+  ],
+  "Remix": [
+    "Remix — the framework that pivoted so many times even its creators aren't sure what it is anymore.",
+    "You chose Remix to avoid Next.js vendor lock-in. Now you're locked into whatever Shopify decides to do.",
+    "Remix: web fundamentals! loaders! actions! ...and yet somehow still confusing."
+  ],
+  "Alpine.js": [
+    "Alpine.js — jQuery with extra steps and a hipster rebrand.",
+    "You use Alpine because you think you're too good for React but too lazy for vanilla JS.",
+    "Alpine: the framework for people who put 'minimalist' in their Twitter bio."
+  ],
+  // Backend
+  "Node.js": [
+    "Node.js — single-threaded, callback-hell, and you CHOSE this for your backend? Bold.",
+    "Your Node.js server crashes every Tuesday. You've accepted this as 'the ecosystem.'",
+    "600 node_modules dependencies to parse a JSON file. Peak engineering."
+  ],
+  "Python": [
+    "Python — where indentation is syntax and your production server runs on vibes and pip install.",
+    "You deployed Python in production. Somewhere, a Go developer just felt a disturbance in the force.",
+    "'It works on my machine' — every Python developer, every day, forever."
+  ],
+  "Go": [
+    "Go — you traded generics (oh wait, you have those now) for... error checking on every line?",
+    "if err != nil { return err } — your entire codebase.",
+    "Go: the language where you feel productive until you realize you've written 500 lines of boilerplate."
+  ],
+  "Rust": [
+    "Rust — because fighting the borrow checker is more fun than shipping features.",
+    "Your Rust rewrite is 6 months behind schedule but hey, memory safety! For your app that 3 people use.",
+    "You chose Rust for a CRUD app. The compiler judged you. It was right."
+  ],
+  "Java": [
+    "Java — AbstractSingletonProxyFactoryBean. That's not a joke, that's your actual codebase.",
+    "Your Java app needs 4GB of RAM to say 'Hello World.' Enterprise grade indeed.",
+    "Java: where it takes a factory to build a factory that builds the thing you actually need."
+  ],
+  "PHP": [
+    "PHP powers 77% of the web. So does plumbing. Nobody brags about plumbing.",
+    "PHP: die() is both a function and what your soul does every time you open a .php file.",
+    "Your PHP app is held together by StackOverflow answers from 2014. And somehow it works."
+  ],
+  "Ruby": [
+    "Ruby — the language that peaked with Rails and has been writing blog posts about its comeback ever since.",
+    "You still use Ruby because 'developer happiness.' Your ops team is not happy.",
+    "Ruby: convention over configuration, and also over performance, scalability, and hiring."
+  ],
+  "Deno": [
+    "Deno — 'Node but better!' said its creator, who also created Node. Trust issues much?",
+    "Deno: the framework with more blog posts about why you should use it than actual users.",
+    "You use Deno to stand out. Congratulations, you also stand alone."
+  ],
+  "Bun": [
+    "Bun — so fast it'll speed-run right past your production stability requirements.",
+    "You replaced Node with Bun because of benchmarks. Your boss doesn't know what Bun is.",
+    "Bun: because what JavaScript really needed was ANOTHER runtime."
+  ],
+  // Databases
+  "PostgreSQL": [
+    "PostgreSQL — so you can feel intellectually superior while your queries take 30 seconds.",
+    "Your Postgres setup has more extensions than a corporate phone system.",
+    "PostgreSQL: the database where reading the docs is a full-time job."
+  ],
+  "MongoDB": [
+    "MongoDB — because who needs schemas? Or data integrity? Or joins? Or... anything, really?",
+    "You picked MongoDB because 'it's flexible.' So is spaghetti. Neither belongs in production.",
+    "MongoDB: where your data model is 'whatever JSON we felt like that day.'"
+  ],
+  "MySQL": [
+    "MySQL — the Honda Civic of databases. Gets the job done, nothing to brag about at parties.",
+    "Your MySQL database still uses MyISAM tables from 2011. Don't lie.",
+    "MySQL: the database you learned from a PHP tutorial and never left."
+  ],
+  "Redis": [
+    "You're using Redis as your primary database, aren't you? DON'T LIE TO ME.",
+    "Redis: because 'it's just a cache' slowly becomes 'it's our entire architecture.'",
+    "Your Redis instance has more responsibility than your tech lead."
+  ],
+  "SQLite": [
+    "SQLite in production — you're either a genius or writing a todo app. It's the second one.",
+    "SQLite: the database for people who think 'scale' means opening two browser tabs.",
+    "Your production database is a single file. What could possibly go wrong?"
+  ],
+  "Firebase": [
+    "Firebase — Google's way of making you feel productive before the billing surprise.",
+    "Your Firebase bill is a mystery wrapped in an enigma wrapped in a GCP invoice.",
+    "Firebase: serverless until you realize you need a server for anything non-trivial."
+  ],
+  "Supabase": [
+    "Supabase — 'open source Firebase!' Translation: Postgres with a dashboard and anxiety.",
+    "You chose Supabase because Fireship made a video about it. So did everyone else.",
+    "Supabase: the 'we'll figure out auth later' platform."
+  ],
+  // Cloud
+  "AWS": [
+    "AWS — 200+ services because one way to deploy a website would be too simple.",
+    "Your AWS bill has more line items than your codebase has lines of code.",
+    "You need a certification just to understand your AWS invoice. That's not a flex."
+  ],
+  "GCP": [
+    "GCP — for when you want AWS but with the constant fear Google will kill your service.",
+    "Google Cloud: where even Google's own products aren't safe from deprecation.",
+    "GCP: enterprise-grade, Google-sunset-risk included at no extra charge."
+  ],
+  "Azure": [
+    "Azure — because your CTO golfs with a Microsoft rep.",
+    "Azure: making simple things complicated and billing you for the privilege since 2010.",
+    "You chose Azure willingly? Even Microsoft employees use AWS at home."
+  ],
+  "Vercel": [
+    "Vercel — free tier until your site goes viral, then enjoy your surprise $47,000 bill.",
+    "You deployed on Vercel because the DX is great. Your CFO has questions about the bill.",
+    "Vercel: turning 'serverless' into 'surprisingly expensive.'"
+  ],
+  "Netlify": [
+    "Netlify — it's like Vercel but for people who chose the wrong side of the serverless war.",
+    "Your Netlify site works great! All 8 of your monthly visitors agree.",
+    "Netlify: the 'my portfolio is deployed' platform."
+  ],
+  "Docker": [
+    "Docker — because 'it works on my machine' needed a $50B enterprise solution.",
+    "Your Dockerfile is 200 lines long. You don't know what half of them do.",
+    "Docker: adding 2GB to your deployment so you can ship a 4MB binary."
+  ],
+  "Kubernetes": [
+    "Kubernetes — you need a team of 5 just to manage the thing that manages your 2 microservices.",
+    "You Kubernetes'd a to-do app. That's not engineering, that's cosplay.",
+    "K8s: because YAML indentation errors at 3 AM build character."
+  ],
+  "Heroku": [
+    "Heroku in 2026? That's not legacy, that's archaeology.",
+    "Your Heroku dyno sleeps more than a college student. And performs about the same.",
+    "Heroku: where dreams go to hibernate on the free tier. Oh wait, there IS no free tier anymore."
+  ],
+  // CSS
+  "Tailwind": [
+    "Tailwind — 'utility-first CSS' is a fancy way of saying 'inline styles with extra steps.'",
+    "Your Tailwind HTML looks like someone sneezed class names across the DOM.",
+    "class='flex items-center justify-between p-4 bg-gray-800 rounded-xl shadow-lg hover:shadow-xl transition-all duration-200' — readable code btw."
+  ],
+  "Bootstrap": [
+    "Bootstrap — making every website look the same since 2011. Mission accomplished.",
+    "You use Bootstrap because design is hard. The result proves you right.",
+    "Bootstrap: the 'I just need it to not look terrible' framework."
+  ],
+  "Sass": [
+    "Sass — you added a build step to CSS. And you're proud of this?",
+    "Your Sass files are nested 8 levels deep. Even Inception thinks that's too much.",
+    "Sass: because CSS wasn't complicated enough."
+  ],
+  "Styled Components": [
+    "Styled Components — CSS in JS because separating concerns was too mainstream.",
+    "Your styled components file is 400 lines of template literals. That's not styling, that's suffering.",
+    "CSS-in-JS: solving a problem nobody had, creating problems everyone has."
+  ],
+  // Mobile
+  "React Native": [
+    "React Native — write once, debug everywhere.",
+    "Your React Native app crashed? Just clear the cache, reinstall pods, reset Metro, sacrifice a goat.",
+    "React Native: because native performance is overrated. — nobody, ever."
+  ],
+  "Flutter": [
+    "Flutter — Google's mobile framework. Bold bet on a company that kills products monthly.",
+    "Your Flutter app looks identical on iOS and Android. Neither platform's users are happy about it.",
+    "Dart. You learned Dart for this. Let that sink in."
+  ],
+  // AI
+  "OpenAI API": [
+    "Your app is a thin wrapper around GPT. You and 47,000 other 'AI startups.'",
+    "OpenAI API — your entire business model is Sam Altman's pricing page.",
+    "You're one API rate limit away from having no product at all."
+  ],
+  "LangChain": [
+    "LangChain — 47 abstraction layers between you and a simple API call.",
+    "Your LangChain app has more chains than a medieval dungeon and about the same user experience.",
+    "LangChain: making AI development feel like enterprise Java. Congratulations?"
+  ],
+  // Other
+  "GraphQL": [
+    "GraphQL — because REST was too simple and you needed to write a query language for your query language.",
+    "Your GraphQL schema is 3,000 lines. Your API has 4 endpoints. Math checks out.",
+    "N+1 queries? More like N+1 regrets."
+  ],
+  "WordPress": [
+    "WordPress — the cockroach of the internet. It will outlive us all, and nobody's happy about it.",
+    "Your WordPress site has 47 plugins and 3 of them are actively being exploited. Right now.",
+    "WordPress: where 'just update the plugins' is a prayer, not a task."
+  ],
+  "Prisma": [
+    "Prisma — an ORM that makes you feel like you don't need to learn SQL. You do.",
+    "Your Prisma schema has more relations than a soap opera.",
+    "Prisma: generating TypeScript types for queries that would be 3 lines of SQL."
+  ],
+  "Stripe": [
+    "Stripe — the only SaaS tool where reading the docs is actually pleasant. Everything else, though...",
+    "You integrated Stripe before you had users. Premature monetization is a real condition.",
+    "Stripe webhooks: where 'at least once delivery' means 'charge them twice sometimes.'"
+  ],
+  "Shopify": [
+    "Shopify — because building your own e-commerce seemed hard. It was. That's why you're on Shopify.",
+    "Your Shopify store sells 3 products. The theme cost more than your total revenue.",
+    "Shopify: liquid templating — because Jinja wasn't confusing enough."
+  ],
+  "Webflow": [
+    "Webflow — for designers who want to feel like developers without the imposter syndrome. Oh wait.",
+    "Your Webflow site has 200 custom interactions. It loads in 8 seconds. Worth it?",
+    "Webflow: the 'no-code' tool that requires watching 40 hours of tutorials."
+  ]
+};
+
+// Generic roasts for techs not in the database
+const GENERIC_ROASTS = [
+  "% — that's certainly... a choice. Your future self will have questions.",
+  "You're using % in production? In this economy? Bold.",
+  "% — added to your stack because someone on Twitter said it was cool.",
+  "% — the resume-driven development is strong with this one.",
+  "% — because shipping products is less important than having opinions about tooling."
+];
+
+// Combo roasts (when certain techs appear together)
+const COMBO_ROASTS = [
+  { techs: ["React", "Angular"], roast: "React AND Angular? Pick a side. This isn't a buffet, it's a tech stack." },
+  { techs: ["MongoDB", "PostgreSQL"], roast: "Both MongoDB and Postgres? You couldn't pick a data model so you picked both. That's not polyglot, that's indecisive." },
+  { techs: ["AWS", "GCP", "Azure"], roast: "All three clouds? That's not multi-cloud strategy, that's multi-cloud suffering." },
+  { techs: ["Docker", "Kubernetes"], roast: "Docker AND Kubernetes for your 2-service app. Your infra team has more headcount than your user base." },
+  { techs: ["Next.js", "Vercel"], roast: "Next.js + Vercel. Guillermo thanks you for your monthly tribute." },
+  { techs: ["React", "Next.js", "Vercel"], roast: "React + Next.js + Vercel — you didn't build a stack, you bought into a religion. Tithe included." },
+  { techs: ["jQuery", "React"], roast: "jQuery AND React? Your codebase has more identity crises than a method actor." },
+  { techs: ["Tailwind", "Bootstrap"], roast: "Tailwind AND Bootstrap? That's not styling, that's a civil war in your CSS." },
+  { techs: ["Firebase", "Supabase"], roast: "Firebase and Supabase? You're hedging your bets on which one gets deprecated first." },
+  { techs: ["Node.js", "Deno", "Bun"], roast: "Node + Deno + Bun? Just admit you have commitment issues." },
+  { techs: ["OpenAI API", "LangChain"], roast: "OpenAI + LangChain = you're building a wrapper for a wrapper. It's wrappers all the way down." },
+  { techs: ["PHP", "WordPress"], roast: "PHP + WordPress. It's 2026 and you're living in 2006. Respect the commitment, I guess." },
+  { techs: ["Go", "Kubernetes"], roast: "Go + K8s — you work at Google or you wish you did. Either way, there's therapy for that." },
+  { techs: ["Rust", "HTMX"], roast: "Rust + HTMX — peak contrarian stack. Your Hacker News karma must be incredible." },
+  { techs: ["React Native", "Flutter"], roast: "React Native AND Flutter? You hate native development so much you're doing cross-platform twice." }
+];
+
+// Verdict templates based on severity
+const VERDICTS = {
+  low: [
+    "Honestly? Not terrible. You made some sane choices. But don't let it go to your head — you're one npm install away from disaster.",
+    "This stack is... defensible. Boring, but defensible. Like a beige sedan. It'll get you there."
+  ],
+  mid: [
+    "Your stack is a monument to cargo-cult engineering. You read 'Best Tools 2024' articles and clicked 'install' on all of them.",
+    "This is the tech stack equivalent of a Frankenstein's monster: technically alive, but deeply disturbing to look at."
+  ],
+  high: [
+    "This stack is a war crime against computer science. Every senior dev who sees this will need therapy.",
+    "I've seen production outages with better architecture than this. Your stack doesn't scale — it barely survives.",
+    "Congratulations: you've built the tech stack equivalent of a Rube Goldberg machine. It does one thing, badly, with maximum complexity."
+  ]
+};
+
+// ===== STATE =====
+let selected = new Set();
+let lastRoastData = null;
+
+// ===== RENDER =====
+function renderCategories() {
+  const container = document.getElementById('categories');
+  container.innerHTML = '';
+  for (const [cat, techs] of Object.entries(TECHS)) {
+    const div = document.createElement('div');
+    div.innerHTML = `
+      <p class="text-xs text-gray-500 uppercase tracking-wider mb-2 font-medium">${cat}</p>
+      <div class="flex flex-wrap gap-2">
+        ${techs.map(t => `
+          <button class="tag text-xs font-medium px-3 py-1.5 rounded-full border ${selected.has(t) ? 'selected' : 'border-neutral-700 bg-neutral-800 text-gray-400 hover:border-gray-500'}"
+            onclick="toggleTech('${t}')">${t}</button>
+        `).join('')}
+      </div>
+    `;
+    container.appendChild(div);
+  }
+}
+
+function toggleTech(tech) {
+  if (selected.has(tech)) {
+    selected.delete(tech);
+  } else if (selected.size < 12) {
+    selected.add(tech);
+  }
+  updateUI();
+}
+
+function addCustom() {
+  const input = document.getElementById('custom-tech');
+  const val = input.value.trim();
+  if (val && selected.size < 12) {
+    selected.add(val);
+    input.value = '';
+    updateUI();
+  }
+}
+
+function updateUI() {
+  document.getElementById('count').textContent = selected.size;
+  const btn = document.getElementById('roast-btn');
+  btn.disabled = selected.size < 3;
+  renderCategories();
+}
+
+// ===== ROAST GENERATION =====
+function roastMe() {
+  if (selected.size < 3) return;
+
+  // Show loading
+  document.getElementById('selector').classList.add('hidden');
+  document.getElementById('loading').classList.remove('hidden');
+  document.getElementById('results').classList.add('hidden');
+
+  // Simulate "thinking" delay
+  setTimeout(() => generateRoast(), 1500 + Math.random() * 1500);
+}
+
+function generateRoast() {
+  const stack = Array.from(selected);
+  const roasts = [];
+  let totalSeverity = 0;
+
+  // Individual roasts
+  for (const tech of stack) {
+    let roast;
+    if (ROASTS[tech]) {
+      roast = ROASTS[tech][Math.floor(Math.random() * ROASTS[tech].length)];
+    } else {
+      const template = GENERIC_ROASTS[Math.floor(Math.random() * GENERIC_ROASTS.length)];
+      roast = template.replace('%', tech);
+    }
+    const severity = Math.floor(Math.random() * 4) + 5; // 5-8
+    totalSeverity += severity;
+    roasts.push({ tech, roast, severity });
+  }
+
+  // Combo roasts
+  const combos = [];
+  for (const combo of COMBO_ROASTS) {
+    if (combo.techs.every(t => selected.has(t))) {
+      combos.push(combo);
+      totalSeverity += 9;
+    }
+  }
+
+  // Calculate overall severity
+  const avgSeverity = Math.min(10, Math.round(totalSeverity / (roasts.length + combos.length)));
+  const adjustedSeverity = Math.min(10, avgSeverity + (combos.length > 0 ? 1 : 0) + (stack.length > 8 ? 1 : 0));
+
+  // Verdict
+  let verdictPool;
+  if (adjustedSeverity <= 4) verdictPool = VERDICTS.low;
+  else if (adjustedSeverity <= 7) verdictPool = VERDICTS.mid;
+  else verdictPool = VERDICTS.high;
+  const verdict = verdictPool[Math.floor(Math.random() * verdictPool.length)];
+
+  lastRoastData = { stack, roasts, combos, severity: adjustedSeverity, verdict };
+
+  // Render
+  renderResults(lastRoastData);
+}
+
+function renderResults(data) {
+  document.getElementById('loading').classList.add('hidden');
+  document.getElementById('results').classList.remove('hidden');
+
+  // Severity
+  document.getElementById('severity-label').textContent = `${data.severity}/10`;
+  setTimeout(() => {
+    document.getElementById('severity-fill').style.width = `${data.severity * 10}%`;
+  }, 200);
+
+  const severityTexts = [
+    "", "Mild burn", "Light toast", "Getting warm", "That's a burn",
+    "Medium rare", "Well done", "Charred", "Incinerated", "Nuclear", "Extinction event"
+  ];
+  document.getElementById('severity-verdict').textContent = severityTexts[data.severity] || "Maximum carnage";
+
+  // Roast cards
+  const container = document.getElementById('roast-cards');
+  container.innerHTML = '';
+
+  // Individual roasts
+  for (const r of data.roasts) {
+    const card = document.createElement('div');
+    card.className = 'bg-neutral-900 rounded-2xl p-5 border border-neutral-800 roast-card';
+    card.style.animationDelay = `${data.roasts.indexOf(r) * 0.1}s`;
+    card.innerHTML = `
+      <div class="flex items-start gap-3">
+        <span class="text-2xl mt-0.5">🔥</span>
+        <div>
+          <span class="mono text-red-400 text-sm font-bold">${r.tech}</span>
+          <p class="text-gray-300 mt-1 leading-relaxed">${r.roast}</p>
+        </div>
+      </div>
+    `;
+    container.appendChild(card);
+  }
+
+  // Combo roasts
+  for (const c of data.combos) {
+    const card = document.createElement('div');
+    card.className = 'bg-neutral-900 rounded-2xl p-5 border border-orange-900/50 roast-card';
+    card.innerHTML = `
+      <div class="flex items-start gap-3">
+        <span class="text-2xl mt-0.5">💀</span>
+        <div>
+          <span class="mono text-orange-400 text-sm font-bold">COMBO: ${c.techs.join(' + ')}</span>
+          <p class="text-gray-300 mt-1 leading-relaxed">${c.roast}</p>
+        </div>
+      </div>
+    `;
+    container.appendChild(card);
+  }
+
+  // Verdict
+  const verdictCard = document.getElementById('verdict-card');
+  verdictCard.classList.remove('hidden');
+  document.getElementById('verdict-text').textContent = data.verdict;
+
+  // Fire confetti for high severity
+  if (data.severity >= 8) fireConfetti();
+
+  // Track
+  trackRoast(data);
+}
+
+// ===== SHARING =====
+function getShareText() {
+  if (!lastRoastData) return '';
+  const { stack, severity } = lastRoastData;
+  return `🔥 My tech stack just got ROASTED ${severity}/10\n\nStack: ${stack.join(', ')}\n\nGet yours roasted → stackroast.app`;
+}
+
+function shareTwitter() {
+  const text = encodeURIComponent(getShareText());
+  window.open(`https://twitter.com/intent/tweet?text=${text}`, '_blank');
+}
+
+function shareLinkedIn() {
+  const text = encodeURIComponent(getShareText());
+  window.open(`https://www.linkedin.com/sharing/share-offsite/?url=https://stackroast.app&title=${text}`, '_blank');
+}
+
+function copyRoast() {
+  if (!lastRoastData) return;
+  let full = `🔥 STACK ROAST — ${lastRoastData.severity}/10\n\nStack: ${lastRoastData.stack.join(', ')}\n\n`;
+  for (const r of lastRoastData.roasts) {
+    full += `${r.tech}: ${r.roast}\n\n`;
+  }
+  for (const c of lastRoastData.combos) {
+    full += `💀 COMBO (${c.techs.join(' + ')}): ${c.roast}\n\n`;
+  }
+  full += `💀 VERDICT: ${lastRoastData.verdict}\n\nGet roasted → stackroast.app`;
+
+  navigator.clipboard.writeText(full).then(() => {
+    const confirm = document.getElementById('copy-confirm');
+    confirm.classList.remove('hidden');
+    setTimeout(() => confirm.classList.add('hidden'), 2000);
+  });
+}
+
+function resetAll() {
+  selected.clear();
+  lastRoastData = null;
+  document.getElementById('results').classList.add('hidden');
+  document.getElementById('selector').classList.remove('hidden');
+  updateUI();
+}
+
+// ===== CONFETTI =====
+function fireConfetti() {
+  const canvas = document.getElementById('confetti-canvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  const particles = [];
+  const colors = ['#ef4444', '#f97316', '#eab308', '#f43f5e', '#a855f7'];
+
+  for (let i = 0; i < 80; i++) {
+    particles.push({
+      x: Math.random() * canvas.width,
+      y: -20 - Math.random() * 100,
+      vx: (Math.random() - 0.5) * 4,
+      vy: Math.random() * 3 + 2,
+      size: Math.random() * 8 + 4,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      rotation: Math.random() * 360,
+      rotSpeed: (Math.random() - 0.5) * 10,
+      life: 1
+    });
+  }
+
+  function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    let alive = false;
+    for (const p of particles) {
+      if (p.life <= 0) continue;
+      alive = true;
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.05;
+      p.rotation += p.rotSpeed;
+      p.life -= 0.005;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rotation * Math.PI / 180);
+      ctx.globalAlpha = p.life;
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+      ctx.restore();
+    }
+    if (alive) requestAnimationFrame(animate);
+    else ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+  animate();
+}
+
+// ===== ANALYTICS (localStorage) =====
+function trackRoast(data) {
+  try {
+    const history = JSON.parse(localStorage.getItem('sr_history') || '[]');
+    history.push({
+      ts: new Date().toISOString(),
+      stack: data.stack,
+      severity: data.severity
+    });
+    localStorage.setItem('sr_history', JSON.stringify(history.slice(-50)));
+    // Track most roasted tech
+    const counts = JSON.parse(localStorage.getItem('sr_counts') || '{}');
+    for (const t of data.stack) counts[t] = (counts[t] || 0) + 1;
+    localStorage.setItem('sr_counts', JSON.stringify(counts));
+  } catch(e) {}
+}
+
+// Custom tech on Enter
+document.getElementById('custom-tech').addEventListener('keydown', e => {
+  if (e.key === 'Enter') addCustom();
+});
+
+// Init
+renderCategories();
+</script>
+</body>
+</html>
